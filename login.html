@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login / Sign Up</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card-bg: #1e293b;
+        --border: #334155;
+        --input-bg: #0f172a;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --btn-bg: #38bdf8;
+        --btn-hover: #7dd3fc;
+        --btn-text: #0f172a;
+        --toggle-bg: #0f172a;
+        --toggle-text: #cbd5e1;
+        --status: #4ade80;
+        --error: #f87171;
+      }
+
+      body.light {
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --border: #e2e8f0;
+        --input-bg: #f8fafc;
+        --text: #0f172a;
+        --muted: #64748b;
+        --btn-bg: #0284c7;
+        --btn-hover: #0369a1;
+        --btn-text: #ffffff;
+        --toggle-bg: #f1f5f9;
+        --toggle-text: #334155;
+        --status: #16a34a;
+        --error: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .card {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        padding: 56px 32px 32px;
+        border-radius: 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--toggle-bg);
+        color: var(--toggle-text);
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 4px;
+        border-radius: 10px;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        margin-bottom: 24px;
+      }
+
+      .tab-btn {
+        padding: 10px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tab-btn.active {
+        background: var(--btn-bg);
+        color: var(--btn-text);
+      }
+
+      .field {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--text);
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--btn-bg);
+      }
+
+      .submit-btn {
+        width: 100%;
+        margin-top: 8px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: var(--btn-bg);
+        color: var(--btn-text);
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .submit-btn:hover {
+        background: var(--btn-hover);
+      }
+
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .google-wrap {
+        display: flex;
+        justify-content: center;
+      }
+
+      .status {
+        margin-top: 14px;
+        font-size: 0.9rem;
+        color: var(--status);
+        text-align: center;
+        min-height: 1.3em;
+      }
+
+      .status.error {
+        color: var(--error);
+      }
+
+      .back-link {
+        display: block;
+        margin-top: 18px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .back-link:hover {
+        color: var(--text);
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <button id="themeToggle" class="theme-toggle" type="button">Light Mode</button>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" type="button">Login</button>
+        <button id="tabSignup" class="tab-btn" type="button">Sign Up</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username or Email</label>
+          <input id="loginUser" type="text" placeholder="Enter username or email" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" placeholder="Enter your password" required />
+        </div>
+        <button class="submit-btn" type="submit">Sign In</button>
+      </form>
+
+      <form id="signupForm" class="hidden">
+        <div class="field">
+          <label for="signupUser">Username</label>
+          <input id="signupUser" type="text" placeholder="Choose a username" required />
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" type="email" placeholder="Enter your email" required />
+        </div>
+        <div class="field">
+          <label for="signupPass">Password</label>
+          <input id="signupPass" type="password" placeholder="Create a password" minlength="4" required />
+        </div>
+        <button class="submit-btn" type="submit">Create &amp; Continue</button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <div class="google-wrap">
+        <div
+          id="g_id_onload"
+          data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+          data-callback="handleGoogleLogin"
+          data-auto_prompt="false"
+        ></div>
+        <div
+          class="g_id_signin"
+          data-type="standard"
+          data-shape="rectangular"
+          data-theme="outline"
+          data-text="signin_with"
+          data-size="large"
+          data-logo_alignment="left"
+        ></div>
+      </div>
+
+      <p id="status" class="status" aria-live="polite"></p>
+      <a href="index.html" class="back-link">&larr; Back to Home</a>
+    </main>
+
+    <script>
+      if (localStorage.getItem("currentUser")) {
+        window.location.replace("dashboard.html");
+      }
+
+      const themeToggle = document.getElementById("themeToggle");
+      const tabLogin = document.getElementById("tabLogin");
+      const tabSignup = document.getElementById("tabSignup");
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+      const status = document.getElementById("status");
+
+      if (localStorage.getItem("theme") === "light") {
+        document.body.classList.add("light");
+        themeToggle.textContent = "Dark Mode";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const isLight = document.body.classList.toggle("light");
+        themeToggle.textContent = isLight ? "Dark Mode" : "Light Mode";
+        localStorage.setItem("theme", isLight ? "light" : "dark");
+      });
+
+      function showMessage(text, isError = false) {
+        status.textContent = text;
+        status.classList.toggle("error", isError);
+      }
+
+      function switchMode(mode) {
+        showMessage("");
+        if (mode === "signup") {
+          tabSignup.classList.add("active");
+          tabLogin.classList.remove("active");
+          signupForm.classList.remove("hidden");
+          loginForm.classList.add("hidden");
+        } else {
+          tabLogin.classList.add("active");
+          tabSignup.classList.remove("active");
+          loginForm.classList.remove("hidden");
+          signupForm.classList.add("hidden");
+        }
+      }
+
+      tabLogin.addEventListener("click", () => switchMode("login"));
+      tabSignup.addEventListener("click", () => switchMode("signup"));
+
+      function getAccounts() {
+        return JSON.parse(localStorage.getItem("accounts") || "[]");
+      }
+
+      function saveAccounts(accounts) {
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+      }
+
+      signupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = document.getElementById("signupUser").value.trim();
+        const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+        const password = document.getElementById("signupPass").value;
+
+        const accounts = getAccounts();
+        const exists = accounts.some(
+          (acc) => acc.username.toLowerCase() === username.toLowerCase() || acc.email === email
+        );
+
+        if (exists) {
+          showMessage("Account already exists. Switch to Login.", true);
+          return;
+        }
+
+        accounts.push({ username, email, password });
+        saveAccounts(accounts);
+        localStorage.setItem(
+          "currentUser",
+          JSON.stringify({ name: username, email, provider: "Account" })
+        );
+        window.location.replace("dashboard.html");
+      });
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("loginUser").value.trim().toLowerCase();
+        const password = document.getElementById("loginPass").value;
+
+        const accounts = getAccounts();
+        const matched = accounts.find(
+          (acc) =>
+            (acc.username.toLowerCase() === input || acc.email === input) &&
+            acc.password === password
+        );
+
+        if (!matched) {
+          showMessage("No matching account. Switch to Sign Up or use Google.", true);
+          return;
+        }
+
+        localStorage.setItem(
+          "currentUser",
+          JSON.stringify({ name: matched.username, email: matched.email, provider: "Account" })
+        );
+        window.location.replace("dashboard.html");
+      });
+
+      function handleGoogleLogin(response) {
+        const payload = JSON.parse(
+          atob(response.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
+        );
+        localStorage.setItem(
+          "currentUser",
+          JSON.stringify({ name: payload.name, email: payload.email, provider: "Google" })
+        );
+        window.location.replace("dashboard.html");
+      }
+    </script>
+  </body>
+</html>

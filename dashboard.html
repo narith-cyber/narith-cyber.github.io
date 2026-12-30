@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card-bg: #1e293b;
+        --border: #334155;
+        --input-bg: #0f172a;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --btn-bg: #38bdf8;
+        --btn-hover: #7dd3fc;
+        --btn-text: #0f172a;
+        --toggle-bg: #0f172a;
+        --toggle-text: #cbd5e1;
+        --danger: #f87171;
+      }
+
+      body.light {
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --border: #e2e8f0;
+        --input-bg: #f8fafc;
+        --text: #0f172a;
+        --muted: #64748b;
+        --btn-bg: #0284c7;
+        --btn-hover: #0369a1;
+        --btn-text: #ffffff;
+        --toggle-bg: #f1f5f9;
+        --toggle-text: #334155;
+        --danger: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .card {
+        position: relative;
+        width: 100%;
+        max-width: 540px;
+        padding: 56px 32px 32px;
+        border-radius: 16px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+      }
+
+      .theme-toggle {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--toggle-bg);
+        color: var(--toggle-text);
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .meta {
+        margin-top: 4px;
+        font-size: 0.88rem;
+        color: var(--muted);
+        word-break: break-word;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      .btn {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--text);
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .btn-primary {
+        border: none;
+        background: var(--btn-bg);
+        color: var(--btn-text);
+      }
+
+      .btn-primary:hover {
+        background: var(--btn-hover);
+      }
+
+      .note-form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      input {
+        flex: 1;
+        padding: 11px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--text);
+        font-size: 0.95rem;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--btn-bg);
+      }
+
+      ul {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        font-size: 0.93rem;
+      }
+
+      .del-btn {
+        border: none;
+        background: transparent;
+        color: var(--danger);
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <button id="themeToggle" class="theme-toggle" type="button">Light Mode</button>
+
+      <div class="top-bar">
+        <div>
+          <h1 id="welcomeTitle">Dashboard</h1>
+          <p id="userMeta" class="meta"></p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a href="index.html" class="btn">Home</a>
+        <button id="logoutBtn" class="btn" type="button">Sign Out</button>
+      </div>
+
+      <form id="noteForm" class="note-form">
+        <input id="noteInput" type="text" placeholder="Add a personal note..." required />
+        <button class="btn btn-primary" type="submit">Add</button>
+      </form>
+
+      <ul id="noteList"></ul>
+    </main>
+
+    <script>
+      const rawUser = localStorage.getItem("currentUser");
+      if (!rawUser) {
+        window.location.replace("login.html");
+      }
+
+      const user = JSON.parse(rawUser || "{}");
+      const themeToggle = document.getElementById("themeToggle");
+      const welcomeTitle = document.getElementById("welcomeTitle");
+      const userMeta = document.getElementById("userMeta");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const noteForm = document.getElementById("noteForm");
+      const noteInput = document.getElementById("noteInput");
+      const noteList = document.getElementById("noteList");
+
+      if (localStorage.getItem("theme") === "light") {
+        document.body.classList.add("light");
+        themeToggle.textContent = "Dark Mode";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const isLight = document.body.classList.toggle("light");
+        themeToggle.textContent = isLight ? "Dark Mode" : "Light Mode";
+        localStorage.setItem("theme", isLight ? "light" : "dark");
+      });
+
+      welcomeTitle.textContent = `Welcome, ${user.name || "User"}`;
+      userMeta.textContent = `${user.email || ""} · Signed in via ${user.provider || "Account"}`;
+
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("currentUser");
+        window.location.replace("login.html");
+      });
+
+      const notesKey = `notes_${(user.email || user.name || "guest").toLowerCase()}`;
+
+      function getNotes() {
+        return JSON.parse(localStorage.getItem(notesKey) || "[]");
+      }
+
+      function saveNotes(notes) {
+        localStorage.setItem(notesKey, JSON.stringify(notes));
+      }
+
+      function renderNotes() {
+        const notes = getNotes();
+        noteList.innerHTML = "";
+        notes.forEach((text, index) => {
+          const li = document.createElement("li");
+          const span = document.createElement("span");
+          span.textContent = text;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.textContent = "Delete";
+          del.addEventListener("click", () => {
+            const updated = getNotes().filter((_, i) => i !== index);
+            saveNotes(updated);
+            renderNotes();
+          });
+
+          li.append(span, del);
+          noteList.appendChild(li);
+        });
+      }
+
+      noteForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const value = noteInput.value.trim();
+        if (!value) return;
+        const notes = getNotes();
+        notes.unshift(value);
+        saveNotes(notes);
+        noteInput.value = "";
+        renderNotes();
+      });
+
+      renderNotes();
+    </script>
+  </body>
+</html>
